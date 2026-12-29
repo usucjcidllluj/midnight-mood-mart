@@ -1,0 +1,2759 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#121426" />
+  <title>晚安便利店 · 情绪解压互动体验</title>
+  <style>
+    /* 全局变量与色彩体系：深夜暖灯 + 奶油玻璃质感 */
+    :root {
+      --bg-deep: #0f1120;
+      --bg-mid: #1b1d36;
+      --bg-warm: #2d2138;
+      --amber: #ffb86c;
+      --peach: #ff9472;
+      --cream: #fff6e9;
+      --ink: #2b2433;
+      --muted: rgba(255, 246, 233, 0.72);
+      --glass: rgba(255, 248, 238, 0.12);
+      --glass-border: rgba(255, 232, 200, 0.24);
+      --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+      --font-mono: "SFMono-Regular", "Consolas", "Liberation Mono", "Courier New", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: var(--font-sans);
+      background:
+        radial-gradient(circle at 18% 18%, rgba(255, 166, 102, 0.22), transparent 42%),
+        radial-gradient(circle at 84% 78%, rgba(164, 128, 255, 0.22), transparent 46%),
+        linear-gradient(160deg, #0d0f1d 0%, #17192f 52%, #241c33 100%);
+      color: var(--cream);
+    }
+
+    /* 桌面端背景动态柔光球 */
+    .ambient-orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.35;
+      pointer-events: none;
+      z-index: 0;
+      animation: floatOrb 14s ease-in-out infinite alternate;
+    }
+    .ambient-orb.one {
+      width: 340px;
+      height: 340px;
+      background: #ff9a5b;
+      top: -80px;
+      left: -60px;
+    }
+    .ambient-orb.two {
+      width: 380px;
+      height: 380px;
+      background: #8e7dff;
+      bottom: -100px;
+      right: -80px;
+      animation-delay: -6s;
+    }
+    @keyframes floatOrb {
+      from { transform: translate(0, 0) scale(1); }
+      to { transform: translate(34px, 28px) scale(1.08); }
+    }
+
+    /* 页面容器：PC 端居中展示精致 9:16 竖屏机身，移动端全屏适配 */
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+      padding: 16px;
+    }
+
+    /* PC 端侧边创作者导览卡片（小屏自动隐藏） */
+    .desktop-guide {
+      display: none;
+      width: 268px;
+      padding: 22px 20px;
+      border-radius: 24px;
+      background: rgba(255, 248, 238, 0.06);
+      border: 1px solid rgba(255, 232, 200, 0.14);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.32);
+    }
+    .guide-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 184, 108, 0.18);
+      border: 1px solid rgba(255, 184, 108, 0.36);
+      color: #ffd39d;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      margin-bottom: 12px;
+    }
+    .guide-badge .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #ffb86c;
+      box-shadow: 0 0 8px #ffb86c;
+    }
+    .desktop-guide h2 {
+      margin: 0 0 8px;
+      font-size: 20px;
+      line-height: 1.3;
+      color: var(--cream);
+    }
+    .desktop-guide p {
+      margin: 0 0 16px;
+      font-size: 13px;
+      line-height: 1.65;
+      color: var(--muted);
+    }
+    .guide-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .guide-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: rgba(255, 246, 233, 0.86);
+    }
+    .guide-list .icon {
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      background: rgba(255, 184, 108, 0.16);
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+    }
+    .guide-chain {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed rgba(255, 232, 200, 0.16);
+      font-size: 11.5px;
+      color: rgba(255, 246, 233, 0.72);
+      line-height: 1.7;
+    }
+    .chain-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 6px;
+    }
+    .chain-pill {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffe8c8;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    @media (min-width: 860px) {
+      .desktop-guide {
+        display: block;
+      }
+      body.theater-mode .desktop-guide {
+        display: none;
+      }
+    }
+
+    /* 主游戏竖屏舞台 */
+    .stage-frame {
+      position: relative;
+      width: min(100%, 420px);
+      height: min(100%, 780px);
+      aspect-ratio: 390 / 720;
+      border-radius: 34px;
+      overflow: hidden;
+      background: #14162b;
+      border: 1px solid rgba(255, 232, 200, 0.24);
+      box-shadow:
+        0 30px 90px rgba(0, 0, 0, 0.58),
+        0 0 0 6px rgba(255, 255, 255, 0.04),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      touch-action: none;
+    }
+
+    /* 移动端与窄屏全屏无边框沉浸 */
+    @media (max-width: 560px) {
+      .app-shell {
+        padding: 0;
+      }
+      .stage-frame {
+        width: 100%;
+        height: 100dvh;
+        max-width: none;
+        max-height: none;
+        aspect-ratio: auto;
+        border-radius: 0;
+        border: none;
+        box-shadow: none;
+      }
+    }
+
+    canvas#gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+
+    /* 顶部 HUD 信息栏 */
+    .hud-top {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: calc(14px + env(safe-area-inset-top)) 14px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+      z-index: 6;
+      transition: opacity 0.3s ease;
+    }
+    .hud-top.is-hidden {
+      opacity: 0;
+    }
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      pointer-events: auto;
+    }
+    .hud-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: rgba(19, 21, 39, 0.56);
+      border: 1px solid rgba(255, 232, 200, 0.2);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--cream);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+      transition: transform 0.16s ease, background 0.2s ease;
+    }
+    .hud-pill .num {
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      color: #ffd089;
+      min-width: 24px;
+      text-align: center;
+    }
+    .hud-pill.timer-low {
+      background: rgba(255, 92, 92, 0.28);
+      border-color: rgba(255, 130, 130, 0.55);
+      animation: pulseWarn 0.6s ease-in-out infinite alternate;
+    }
+    @keyframes pulseWarn {
+      from { transform: scale(1); }
+      to { transform: scale(1.06); }
+    }
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 232, 200, 0.22);
+      background: rgba(19, 21, 39, 0.56);
+      color: var(--cream);
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: transform 0.15s ease, background 0.2s ease;
+      padding: 0;
+    }
+    .icon-btn:hover {
+      background: rgba(255, 184, 108, 0.22);
+      transform: translateY(-1px);
+    }
+    .icon-btn:active {
+      transform: scale(0.92);
+    }
+
+    /* 游戏中动态提示胶囊（连击 / Fever / 事件提示） */
+    .toast-banner {
+      position: absolute;
+      top: calc(64px + env(safe-area-inset-top));
+      left: 50%;
+      transform: translate(-50%, -12px) scale(0.92);
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(255, 190, 110, 0.92), rgba(255, 132, 114, 0.92));
+      color: #261a24;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      box-shadow: 0 10px 26px rgba(255, 148, 100, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 7;
+      white-space: nowrap;
+    }
+    .toast-banner.show {
+      opacity: 1;
+      transform: translate(-50%, 0) scale(1);
+    }
+
+    /* 底部操作栏：写下烦恼 / 结算小票 / 重来 */
+    .hud-bottom {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 8px 14px calc(14px + env(safe-area-inset-bottom));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+      z-index: 6;
+    }
+    .action-chip {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 232, 200, 0.28);
+      background: rgba(20, 22, 42, 0.72);
+      color: var(--cream);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+      transition: transform 0.16s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+    .action-chip:hover {
+      background: rgba(255, 184, 108, 0.22);
+      border-color: rgba(255, 205, 145, 0.55);
+      transform: translateY(-1px);
+    }
+    .action-chip:active {
+      transform: scale(0.95);
+    }
+    .action-chip.primary {
+      background: linear-gradient(135deg, #ffcb80 0%, #ff9372 100%);
+      color: #2c1c28;
+      border-color: rgba(255, 240, 214, 0.72);
+      box-shadow: 0 10px 26px rgba(255, 146, 105, 0.36);
+    }
+
+    /* 开场覆盖层（清透轻柔，让背后漂浮的 Q 弹气泡若隐若现更吸引点击） */
+    .overlay-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 26px 24px calc(38px + env(safe-area-inset-bottom));
+      background: linear-gradient(
+        180deg,
+        rgba(15, 17, 34, 0.14) 0%,
+        rgba(15, 17, 34, 0.34) 40%,
+        rgba(13, 15, 30, 0.84) 72%,
+        rgba(13, 15, 30, 0.92) 100%
+      );
+      backdrop-filter: blur(1.2px);
+      -webkit-backdrop-filter: blur(1.2px);
+      transition: opacity 0.38s ease, visibility 0.38s ease;
+      text-align: center;
+    }
+    .overlay-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .store-sign {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(255, 198, 130, 0.16);
+      border: 1px solid rgba(255, 198, 130, 0.44);
+      color: #ffdba8;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      margin-bottom: 14px;
+      box-shadow: 0 0 24px rgba(255, 178, 92, 0.18);
+    }
+    .store-sign .lamp {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #ffcf7a;
+      box-shadow: 0 0 10px #ffcf7a;
+      animation: blinkLamp 2.2s ease-in-out infinite;
+    }
+    @keyframes blinkLamp {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+    .hero-title {
+      margin: 0;
+      font-size: 38px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      line-height: 1.15;
+      color: #fff6e9;
+      text-shadow: 0 6px 28px rgba(255, 168, 102, 0.45);
+    }
+    .hero-sub {
+      margin: 10px 0 24px;
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: rgba(255, 243, 226, 0.82);
+    }
+    .mode-cards {
+      width: 100%;
+      max-width: 288px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .mode-btn {
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 20px;
+      border: 1px solid rgba(255, 232, 200, 0.3);
+      background: rgba(255, 248, 238, 0.1);
+      color: var(--cream);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: transform 0.18s ease, box-shadow 0.22s ease, background 0.22s ease;
+    }
+    .mode-btn:hover {
+      transform: translateY(-2px);
+      background: rgba(255, 248, 238, 0.16);
+    }
+    .mode-btn:active {
+      transform: scale(0.97);
+    }
+    .mode-btn.primary {
+      background: linear-gradient(135deg, #ffd08a 0%, #ff9372 100%);
+      color: #2c1b26;
+      border-color: rgba(255, 246, 228, 0.85);
+      box-shadow: 0 14px 36px rgba(255, 148, 102, 0.38);
+    }
+    .mode-btn .title {
+      font-size: 15.5px;
+      font-weight: 800;
+      display: block;
+      margin-bottom: 2px;
+    }
+    .mode-btn .desc {
+      font-size: 11.5px;
+      opacity: 0.78;
+      display: block;
+    }
+    .mode-btn .arrow {
+      font-size: 18px;
+      font-weight: 700;
+      opacity: 0.85;
+    }
+    .micro-hints {
+      margin-top: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 7px;
+      font-size: 11px;
+      color: rgba(255, 243, 226, 0.72);
+    }
+    .micro-hints span {
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    /* 写下自定义烦恼抽屉 */
+    .drawer-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 15;
+      background: rgba(10, 12, 24, 0.62);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+    .drawer-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+    }
+    .drawer-panel {
+      width: 100%;
+      padding: 20px 18px calc(22px + env(safe-area-inset-bottom));
+      border-radius: 28px 28px 0 0;
+      background: linear-gradient(180deg, #25223c 0%, #19182e 100%);
+      border-top: 1px solid rgba(255, 228, 194, 0.28);
+      transform: translateY(100%);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.45);
+    }
+    .drawer-backdrop.open .drawer-panel {
+      transform: translateY(0);
+    }
+    .drawer-handle {
+      width: 40px;
+      height: 4px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.22);
+      margin: 0 auto 14px;
+    }
+    .drawer-panel h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      color: var(--cream);
+    }
+    .drawer-panel p {
+      margin: 0 0 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .input-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .input-row input {
+      flex: 1;
+      height: 42px;
+      padding: 0 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 232, 200, 0.28);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--cream);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .input-row input::placeholder {
+      color: rgba(255, 246, 233, 0.42);
+    }
+    .input-row input:focus {
+      border-color: #ffb86c;
+      background: rgba(255, 255, 255, 0.12);
+    }
+    .submit-worry-btn {
+      height: 42px;
+      padding: 0 16px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, #ffd08a, #ff9372);
+      color: #2b1a25;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .quick-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .quick-tag {
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 232, 200, 0.18);
+      background: rgba(255, 255, 255, 0.06);
+      color: rgba(255, 246, 233, 0.85);
+      font-size: 12px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .quick-tag:hover {
+      background: rgba(255, 184, 108, 0.22);
+    }
+
+    /* 结算热敏小票弹窗 */
+    .receipt-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(11, 13, 25, 0.8);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.28s ease, visibility 0.28s ease;
+      overflow-y: auto;
+    }
+    .receipt-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+    }
+    .printer-slot {
+      width: 304px;
+      height: 12px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #0b0c16, #28253a);
+      border: 1px solid rgba(255, 232, 200, 0.22);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+      z-index: 2;
+      flex-shrink: 0;
+    }
+    .receipt-clip {
+      width: 288px;
+      overflow: hidden;
+      margin-top: -5px;
+      padding-bottom: 12px;
+    }
+    .receipt-paper {
+      position: relative;
+      background: #fff9ef;
+      color: #2f2633;
+      padding: 20px 20px 18px;
+      font-family: var(--font-mono);
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.52);
+      transform: translateY(-102%);
+      border-radius: 0 0 2px 2px;
+      /* 底部锯齿小票边缘 */
+      clip-path: polygon(
+        0 0, 100% 0, 100% calc(100% - 8px),
+        96% 100%, 92% calc(100% - 8px), 88% 100%, 84% calc(100% - 8px),
+        80% 100%, 76% calc(100% - 8px), 72% 100%, 68% calc(100% - 8px),
+        64% 100%, 60% calc(100% - 8px), 56% 100%, 52% calc(100% - 8px),
+        48% 100%, 44% calc(100% - 8px), 40% 100%, 36% calc(100% - 8px),
+        32% 100%, 28% calc(100% - 8px), 24% 100%, 20% calc(100% - 8px),
+        16% 100%, 12% calc(100% - 8px), 8% 100%, 4% calc(100% - 8px),
+        0 calc(100% - 8px)
+      );
+    }
+    .receipt-backdrop.open .receipt-paper {
+      animation: printOut 0.9s cubic-bezier(0.18, 0.88, 0.32, 1) forwards;
+    }
+    @keyframes printOut {
+      0% { transform: translateY(-102%); }
+      100% { transform: translateY(0); }
+    }
+    .rc-header {
+      text-align: center;
+      border-bottom: 1.5px dashed #cabaa8;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+    }
+    .rc-header .brand {
+      font-family: var(--font-sans);
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: #2f2633;
+    }
+    .rc-header .meta {
+      margin-top: 3px;
+      font-size: 10px;
+      color: #7d6d74;
+    }
+    .rc-badge {
+      display: inline-block;
+      margin: 8px auto 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: #2f2633;
+      color: #ffdd9e;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+    .rc-score-row {
+      text-align: center;
+      margin: 2px 0 10px;
+    }
+    .rc-score-row .big {
+      font-size: 32px;
+      font-weight: 800;
+      color: #e26d4f;
+      letter-spacing: 0.02em;
+    }
+    .rc-score-row .label {
+      display: block;
+      font-family: var(--font-sans);
+      font-size: 11px;
+      color: #7d6d74;
+    }
+    .rc-items {
+      border-top: 1px dashed #cabaa8;
+      border-bottom: 1px dashed #cabaa8;
+      padding: 9px 0;
+      margin-bottom: 10px;
+      font-size: 11.5px;
+      line-height: 1.9;
+    }
+    .rc-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .rc-line .k {
+      font-family: var(--font-sans);
+      color: #6b5d66;
+    }
+    .rc-line .v {
+      font-weight: 700;
+      color: #2f2633;
+    }
+    .rc-note {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      line-height: 1.55;
+      color: #3e3240;
+      background: #f6ede0;
+      border-radius: 10px;
+      padding: 9px 11px;
+      margin-bottom: 11px;
+      text-align: center;
+    }
+    .rc-barcode {
+      height: 28px;
+      width: 100%;
+      background: repeating-linear-gradient(
+        90deg,
+        #2f2633 0px, #2f2633 2px,
+        transparent 2px, transparent 4px,
+        #2f2633 4px, #2f2633 5px,
+        transparent 5px, transparent 8px,
+        #2f2633 8px, #2f2633 11px,
+        transparent 11px, transparent 13px
+      );
+      opacity: 0.88;
+      margin-bottom: 4px;
+    }
+    .rc-foot {
+      text-align: center;
+      font-size: 9.5px;
+      color: #8b7c82;
+      letter-spacing: 0.06em;
+      padding-bottom: 6px;
+    }
+    .receipt-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 8px;
+      width: 300px;
+    }
+    .receipt-actions button {
+      flex: 1;
+      min-width: 126px;
+      padding: 10px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 232, 200, 0.3);
+      background: rgba(255, 248, 238, 0.14);
+      color: var(--cream);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+    .receipt-actions button:active {
+      transform: scale(0.96);
+    }
+    .receipt-actions button.save-btn {
+      background: linear-gradient(135deg, #ffd08a 0%, #ff9372 100%);
+      color: #2b1a25;
+      border-color: rgba(255, 245, 226, 0.8);
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-orb one"></div>
+  <div class="ambient-orb two"></div>
+
+  <div class="app-shell">
+    <!-- PC 端创作者玩法说明卡（不占竖屏画面，方便评审官一眼看懂亮点） -->
+    <aside class="desktop-guide">
+      <div class="guide-badge"><span class="dot"></span> 抖音互动内容 Demo</div>
+      <h2>晚安便利店<br />情绪解压互动体验</h2>
+      <p>一款面向竖屏短视频场景的轻互动微游戏：把当代年轻人的日常情绪做成 Q 弹果冻气泡，支持戳爆、连划、合成转化与小票海报分享。</p>
+      <ul class="guide-list">
+        <li><span class="icon">🫧</span><div><strong>轻点 & 连划</strong>：像捏气泡膜一样戳爆烦恼，快速划动触发星光连消与递增和弦。</div></li>
+        <li><span class="icon">✨</span><div><strong>拖拽炼金</strong>：将同级情绪撞在一起，升级合成「摸鱼、奶茶、暴富、松弛感」。</div></li>
+        <li><span class="icon">🥤</span><div><strong>特调能量杯</strong>：拖入底部暖光杯榨出晚安特调，集满触发双倍 Fever 狂欢。</div></li>
+        <li><span class="icon">🧾</span><div><strong>热敏小票海报</strong>：结算自动打印专属情绪处方签，一键导出高清 PNG 晒图传播。</div></li>
+      </ul>
+      <div class="guide-chain">
+        <div>情绪转化链：</div>
+        <div class="chain-row">
+          <span class="chain-pill">内耗/焦虑</span><span>→</span>
+          <span class="chain-pill">摆烂/发呆</span>
+        </div>
+        <div class="chain-row">
+          <span>→</span><span class="chain-pill">摸鱼/奶茶</span><span>→</span>
+          <span class="chain-pill">好运/暴富</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 核心竖屏互动舞台 -->
+    <main class="stage-frame" id="stageFrame">
+      <canvas id="gameCanvas" aria-label="晚安便利店互动游戏画布"></canvas>
+
+      <!-- 顶部 HUD -->
+      <div class="hud-top is-hidden" id="hudTop">
+        <div class="hud-group">
+          <div class="hud-pill" title="治愈值">
+            <span>✨</span>
+            <span class="num" id="scoreVal">0</span>
+          </div>
+          <div class="hud-pill" id="timerPill" title="剩余时间">
+            <span>⏳</span>
+            <span class="num" id="timerVal">45</span>
+          </div>
+          <div class="hud-pill" id="comboPill" style="display:none;" title="连击倍率">
+            <span>🔥</span>
+            <span class="num" id="comboVal">x2</span>
+          </div>
+        </div>
+        <div class="hud-group">
+          <button class="icon-btn" id="theaterBtn" title="切换影院模式" aria-label="切换影院模式">⤢</button>
+          <button class="icon-btn" id="soundBtn" title="开启或关闭音效" aria-label="开关音效">🔊</button>
+        </div>
+      </div>
+
+      <!-- 动态状态提示横幅 -->
+      <div class="toast-banner" id="toastBanner">✨ 情绪炼金成功！</div>
+
+      <!-- 底部操作栏 -->
+      <div class="hud-bottom" id="hudBottom" style="opacity:0; pointer-events:none; transition:opacity 0.3s ease;">
+        <button class="action-chip" id="addWorryBtn">✏️ 写下烦恼</button>
+        <button class="action-chip primary" id="finishBtn">🧾 打印小票</button>
+      </div>
+
+      <!-- 开场主界面（透明叠加，背后实时可交互） -->
+      <section class="overlay-screen" id="startOverlay">
+        <div class="store-sign"><span class="lamp"></span> 24H · MIDNIGHT MOOD MART</div>
+        <h1 class="hero-title">晚安便利店</h1>
+        <p class="hero-sub">把今天的烦恼亲手捏爆<br />把小情绪炼成一杯好运特调</p>
+        <div class="mode-cards">
+          <button class="mode-btn primary" id="startTimedBtn">
+            <span>
+              <span class="title">开始解压挑战</span>
+              <span class="desc">45 秒连击冲榜 · 自动打印情绪小票</span>
+            </span>
+            <span class="arrow">→</span>
+          </button>
+          <button class="mode-btn" id="startZenBtn">
+            <span>
+              <span class="title">无限摸鱼模式</span>
+              <span class="desc">无倒计时 · 写下自己的烦恼随时捏爆</span>
+            </span>
+            <span class="arrow">→</span>
+          </button>
+        </div>
+        <div class="micro-hints">
+          <span>轻点戳爆</span>
+          <span>滑动连消</span>
+          <span>拖拽合成</span>
+          <span>投入特调杯</span>
+        </div>
+      </section>
+
+      <!-- 写下自定义烦恼抽屉 -->
+      <div class="drawer-backdrop" id="worryDrawer">
+        <div class="drawer-panel">
+          <div class="drawer-handle"></div>
+          <h3>投递一颗你的专属烦恼</h3>
+          <p>写下此刻想甩掉的小情绪，它会变成发光气泡掉进店里，等你亲手捏爆或榨成好运。</p>
+          <div class="input-row">
+            <input type="text" id="worryInput" maxlength="8" placeholder="例如：不想写周报" autocomplete="off" />
+            <button class="submit-worry-btn" id="spawnWorryBtn">丢进去</button>
+          </div>
+          <div class="quick-tags" id="quickTags">
+            <button class="quick-tag" type="button">不想开会</button>
+            <button class="quick-tag" type="button">等回复</button>
+            <button class="quick-tag" type="button">减肥好难</button>
+            <button class="quick-tag" type="button">预算告急</button>
+            <button class="quick-tag" type="button">好想睡觉</button>
+            <button class="quick-tag" type="button">又想摸鱼</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 结算热敏小票弹窗 -->
+      <div class="receipt-backdrop" id="receiptOverlay">
+        <div class="printer-slot"></div>
+        <div class="receipt-clip">
+          <div class="receipt-paper" id="receiptPaper">
+            <div class="rc-header">
+              <div class="brand">晚安便利店</div>
+              <div class="meta" id="rcMeta">NO.0429 · 2026-12-29 22:30</div>
+            </div>
+            <div style="text-align:center;">
+              <div class="rc-badge" id="rcTitle">反内耗大师</div>
+            </div>
+            <div class="rc-score-row">
+              <span class="big" id="rcScore">1,280</span>
+              <span class="label">今日累计治愈值</span>
+            </div>
+            <div class="rc-items">
+              <div class="rc-line"><span class="k">销毁烦恼数</span><span class="v" id="rcPopped">24 个</span></div>
+              <div class="rc-line"><span class="k">情绪炼金合成</span><span class="v" id="rcMerged">6 次</span></div>
+              <div class="rc-line"><span class="k">最高连击倍率</span><span class="v" id="rcMaxCombo">x5</span></div>
+              <div class="rc-line"><span class="k">最常捏爆情绪</span><span class="v" id="rcTopMood">内耗</span></div>
+              <div class="rc-line"><span class="k">专属投递烦恼</span><span class="v" id="rcCustomCount">0 条</span></div>
+            </div>
+            <div class="rc-note" id="rcQuote">你已经把今天的坏情绪都交给我保管啦，今晚记得早点钻进被窝。</div>
+            <div class="rc-barcode"></div>
+            <div class="rc-foot">THANK YOU FOR VISITING · GOOD NIGHT</div>
+          </div>
+        </div>
+        <div class="receipt-actions">
+          <button class="save-btn" id="savePosterBtn">📥 保存小票海报</button>
+          <button id="copySummaryBtn">📋 复制战绩文案</button>
+          <button id="replayBtn">🔄 再来一局</button>
+          <button id="backHomeBtn">🏠 返回橱窗</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      // ============================================================
+      // 1. 核心配置与情绪数据（可直接扩展更多词条与主题）
+      // ============================================================
+      const LOGIC_W = 390;
+      const LOGIC_H = 720;
+      const GAME_DURATION = 45;
+      const GRAVITY = 410;
+      const CUP_AREA = { cx: LOGIC_W / 2, top: LOGIC_H - 134, w: 144, h: 72 };
+      const FONT_FAMILY = '"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, sans-serif';
+
+      // 情绪层级：层级 0 为烦恼，通过碰撞合成一路转化为高能好运
+      const TIER_CONFIG = [
+        {
+          tier: 0,
+          r: 33,
+          score: 10,
+          mergeLabel: "烦恼",
+          items: [
+            { label: "内耗", c1: "#9ea9ff", c2: "#5d62b8", glow: "rgba(140,149,255,0.45)", face: "worried" },
+            { label: "焦虑", c1: "#ff9e9e", c2: "#cf5c78", glow: "rgba(255,120,136,0.42)", face: "dizzy" },
+            { label: "加班", c1: "#8f98c7", c2: "#4b5180", glow: "rgba(130,140,210,0.4)", face: "tired" },
+            { label: "早八", c1: "#8ec5ff", c2: "#4d78ba", glow: "rgba(116,174,255,0.42)", face: "sleepy" },
+            { label: "社恐", c1: "#b99eff", c2: "#7053b5", glow: "rgba(166,130,255,0.42)", face: "shy" },
+            { label: "水逆", c1: "#7ec8d8", c2: "#3b7e96", glow: "rgba(105,196,214,0.4)", face: "sad" },
+            { label: "失眠", c1: "#a695d6", c2: "#58488a", glow: "rgba(155,134,220,0.4)", face: "sleepy" },
+            { label: "拖延", c1: "#e6a7c8", c2: "#a25e8c", glow: "rgba(230,152,196,0.4)", face: "blank" }
+          ]
+        },
+        {
+          tier: 1,
+          r: 39,
+          score: 26,
+          mergeLabel: "松弛",
+          items: [
+            { label: "摆烂", c1: "#ffc38a", c2: "#d97d56", glow: "rgba(255,180,118,0.5)", face: "chill" },
+            { label: "发呆", c1: "#9ae3cf", c2: "#4a9e8f", glow: "rgba(132,222,196,0.48)", face: "blank" },
+            { label: "舒展", c1: "#ffd4a8", c2: "#cc8f68", glow: "rgba(255,204,154,0.48)", face: "smile" }
+          ]
+        },
+        {
+          tier: 2,
+          r: 45,
+          score: 58,
+          mergeLabel: "回血",
+          items: [
+            { label: "摸鱼", c1: "#ffe082", c2: "#e09938", glow: "rgba(255,214,102,0.55)", face: "happy" },
+            { label: "奶茶", c1: "#ffd0b8", c2: "#c97d65", glow: "rgba(255,192,164,0.55)", face: "love" },
+            { label: "微醺", c1: "#ffb0d4", c2: "#c95a96", glow: "rgba(255,156,204,0.55)", face: "happy" }
+          ]
+        },
+        {
+          tier: 3,
+          r: 52,
+          score: 120,
+          mergeLabel: "好运",
+          items: [
+            { label: "暴富", c1: "#ffe87a", c2: "#e88a23", glow: "rgba(255,222,89,0.68)", face: "star" },
+            { label: "好运", c1: "#ffcca0", c2: "#ff6d80", glow: "rgba(255,168,136,0.68)", face: "star" },
+            { label: "松弛感", c1: "#b2ffe0", c2: "#3db397", glow: "rgba(146,255,214,0.66)", face: "love" }
+          ]
+        }
+      ];
+
+      // 治愈处方签文案库
+      const PRESCRIPTION_QUOTES = [
+        "你已经把今天的坏情绪都交给我保管啦，今晚记得早点钻进被窝。",
+        "允许自己偶尔电量只剩 5%，充电本来就是很重要的正经事。",
+        "宇宙不会辜负每一杯深夜被好好接住的热奶茶，明天会有小惊喜。",
+        "别在脑海里重复彩排已经过去的事了，你已经做得足够好了。",
+        "所谓松弛感，就是先把自己从必须满分的清单里划掉。",
+        "今晚风很软，月亮也不催你，所有烦恼都在这里过期作废。"
+      ];
+
+      // 称号评定规则
+      function pickTitle(stats) {
+        if (stats.maxCombo >= 7 && stats.score >= 900) return "宇宙级捏泡王者";
+        if (stats.merged >= 6) return "情绪炼金术士";
+        if (stats.customCount >= 2) return "烦恼清零大师";
+        if (stats.popped >= 32) return "反内耗行动派";
+        if (stats.score >= 520) return "深夜清醒家";
+        if (stats.mode === "zen") return "温柔摸鱼冠军";
+        return "晚安好梦收藏家";
+      }
+
+      // ============================================================
+      // 2. Web Audio API 轻量级音效合成引擎（零外部音频文件）
+      // ============================================================
+      class SoundEngine {
+        constructor() {
+          this.ctx = null;
+          this.enabled = true;
+          this.pentatonic = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.5];
+        }
+
+        unlock() {
+          if (!this.enabled) return;
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === "suspended") {
+            this.ctx.resume().catch(() => {});
+          }
+        }
+
+        toggle() {
+          this.enabled = !this.enabled;
+          if (this.enabled) this.unlock();
+          return this.enabled;
+        }
+
+        // 清脆 Q 弹的气泡啵啵声
+        playPop(combo = 1, tier = 0) {
+          if (!this.enabled || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          const baseFreq = this.pentatonic[Math.min(combo - 1, this.pentatonic.length - 1)] * (0.72 + tier * 0.08);
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(baseFreq * 0.65, now);
+          osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.48, now + 0.055);
+          osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.9, now + 0.14);
+
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.18, now + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.16);
+        }
+
+        // 情绪炼金合成和弦
+        playMerge(tier = 1) {
+          if (!this.enabled || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          const notes = tier >= 3 ? [523.25, 659.25, 783.99, 1046.5] : [440, 554.37, 659.25];
+          notes.forEach((freq, idx) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = "triangle";
+            const t = now + idx * 0.045;
+            osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(0.001, t);
+            gain.gain.linearRampToValueAtTime(0.12, t + 0.018);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.42);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(t);
+            osc.stop(t + 0.44);
+          });
+        }
+
+        // 投入特调杯的咕噜声
+        playSplash() {
+          if (!this.enabled || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          [260, 390, 540].forEach((f, i) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = "sine";
+            const t = now + i * 0.04;
+            osc.frequency.setValueAtTime(f, t);
+            osc.frequency.exponentialRampToValueAtTime(f * 1.65, t + 0.08);
+            gain.gain.setValueAtTime(0.001, t);
+            gain.gain.linearRampToValueAtTime(0.11, t + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(t);
+            osc.stop(t + 0.15);
+          });
+        }
+
+        // 彩蛋 / Fever 开启闪光琶音
+        playSparkle() {
+          if (!this.enabled || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          const seq = [523.25, 659.25, 783.99, 987.77, 1318.5];
+          seq.forEach((f, i) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = "sine";
+            const t = now + i * 0.05;
+            osc.frequency.setValueAtTime(f, t);
+            gain.gain.setValueAtTime(0.001, t);
+            gain.gain.linearRampToValueAtTime(0.12, t + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.36);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(t);
+            osc.stop(t + 0.38);
+          });
+        }
+
+        // 热敏小票打印哒哒声
+        playPrinter() {
+          if (!this.enabled || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          for (let i = 0; i < 12; i++) {
+            const t = now + i * 0.065;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = "square";
+            osc.frequency.setValueAtTime(220 + (i % 2) * 55, t);
+            gain.gain.setValueAtTime(0.001, t);
+            gain.gain.linearRampToValueAtTime(0.025, t + 0.006);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.028);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(t);
+            osc.stop(t + 0.032);
+          }
+        }
+      }
+
+      // ============================================================
+      // 3. DOM 引用与游戏状态
+      // ============================================================
+      const canvas = document.getElementById("gameCanvas");
+      const ctx = canvas.getContext("2d");
+      const scoreValEl = document.getElementById("scoreVal");
+      const timerValEl = document.getElementById("timerVal");
+      const timerPillEl = document.getElementById("timerPill");
+      const comboPillEl = document.getElementById("comboPill");
+      const comboValEl = document.getElementById("comboVal");
+      const toastBanner = document.getElementById("toastBanner");
+      const startOverlay = document.getElementById("startOverlay");
+      const hudTop = document.getElementById("hudTop");
+      const hudBottom = document.getElementById("hudBottom");
+      const worryDrawer = document.getElementById("worryDrawer");
+      const worryInput = document.getElementById("worryInput");
+      const receiptOverlay = document.getElementById("receiptOverlay");
+
+      const sound = new SoundEngine();
+
+      const state = {
+        phase: "title", // title | playing | receipt
+        mode: "timed",  // timed | zen
+        score: 0,
+        timeLeft: GAME_DURATION,
+        combo: 0,
+        comboTimer: 0,
+        maxCombo: 1,
+        popped: 0,
+        merged: 0,
+        customCount: 0,
+        moodCounts: {},
+        cupFill: 0,     // 0 ~ 1
+        feverTimer: 0,
+        spawnTimer: 0,
+        specialTimer: 8.5,
+        shakeTime: 0,
+        shakeMag: 0,
+        hitstop: 0,
+        time: 0,
+        balls: [],
+        particles: [],
+        rings: [],
+        floatTexts: [],
+        trail: [],
+        cupBubbles: [],
+        stars: [],
+        bokeh: [],
+        pointer: {
+          down: false,
+          x: 0,
+          y: 0,
+          startX: 0,
+          startY: 0,
+          downTime: 0,
+          grabbed: null,
+          isDragging: false,
+          isSwiping: false,
+          lastSwipedId: -1
+        },
+        nextId: 1,
+        lastReport: null
+      };
+
+      // 初始化背景星尘与暖光散景
+      function initBackdrop() {
+        state.stars = Array.from({ length: 42 }, () => ({
+          x: Math.random() * LOGIC_W,
+          y: Math.random() * (LOGIC_H * 0.72),
+          r: Math.random() * 1.6 + 0.5,
+          phase: Math.random() * Math.PI * 2,
+          speed: 0.6 + Math.random() * 1.4
+        }));
+        state.bokeh = [
+          { x: 52, y: 120, r: 58, color: "rgba(255, 196, 120, 0.08)", drift: 0.4 },
+          { x: 332, y: 165, r: 72, color: "rgba(170, 146, 255, 0.08)", drift: -0.35 },
+          { x: 86, y: 420, r: 84, color: "rgba(255, 136, 128, 0.06)", drift: 0.25 },
+          { x: 325, y: 495, r: 66, color: "rgba(255, 206, 136, 0.07)", drift: -0.28 }
+        ];
+        state.cupBubbles = Array.from({ length: 14 }, () => ({
+          x: (Math.random() - 0.5) * 116,
+          y: Math.random() * 54,
+          r: 2 + Math.random() * 3.5,
+          speed: 18 + Math.random() * 24,
+          alpha: 0.25 + Math.random() * 0.45
+        }));
+      }
+
+      // 高清 DPR 适配
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = LOGIC_W * dpr;
+        canvas.height = LOGIC_H * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      // 工具函数：屏幕事件坐标转换到逻辑画布坐标
+      function getCanvasPoint(e) {
+        const rect = canvas.getBoundingClientRect();
+        return {
+          x: ((e.clientX - rect.left) / rect.width) * LOGIC_W,
+          y: ((e.clientY - rect.top) / rect.height) * LOGIC_H
+        };
+      }
+
+      let toastTimerId = null;
+      function showToast(text, duration = 1500) {
+        toastBanner.textContent = text;
+        toastBanner.classList.add("show");
+        clearTimeout(toastTimerId);
+        toastTimerId = setTimeout(() => {
+          toastBanner.classList.remove("show");
+        }, duration);
+      }
+
+      // ============================================================
+      // 4. 实体生成与物理反馈
+      // ============================================================
+      function createBall({ tier = 0, x, y, customLabel = null, isSpecial = false, specialType = null } = {}) {
+        const cfg = TIER_CONFIG[Math.min(tier, TIER_CONFIG.length - 1)];
+        const template = customLabel
+          ? {
+              label: customLabel,
+              c1: "#ffdf9a",
+              c2: "#e87a68",
+              glow: "rgba(255, 198, 122, 0.72)",
+              face: "worried"
+            }
+          : isSpecial
+            ? specialType === "cat"
+              ? { label: "幸运爪", c1: "#fff2b0", c2: "#ffb347", glow: "rgba(255,228,128,0.85)", face: "cat" }
+              : { label: "晚安茶", c1: "#b8ffe9", c2: "#39a89d", glow: "rgba(150,255,225,0.82)", face: "star" }
+            : cfg.items[Math.floor(Math.random() * cfg.items.length)];
+
+        const r = isSpecial ? 36 : customLabel ? 38 : cfg.r;
+        const spawnX = x !== undefined ? x : r + 24 + Math.random() * (LOGIC_W - r * 2 - 48);
+        const spawnY = y !== undefined ? y : -r - Math.random() * 40;
+
+        const ball = {
+          id: state.nextId++,
+          tier: isSpecial ? 99 : tier,
+          x: Math.max(r + 8, Math.min(LOGIC_W - r - 8, spawnX)),
+          y: spawnY,
+          vx: (Math.random() - 0.5) * 90,
+          vy: 60 + Math.random() * 70,
+          r,
+          displayR: r * 0.25,
+          label: template.label,
+          c1: template.c1,
+          c2: template.c2,
+          glow: template.glow,
+          face: template.face,
+          custom: Boolean(customLabel),
+          isSpecial,
+          specialType,
+          squishX: 1,
+          squishY: 1,
+          angle: (Math.random() - 0.5) * 0.24,
+          vAngle: (Math.random() - 0.5) * 0.6,
+          pulsePhase: Math.random() * Math.PI * 2,
+          blinkTimer: 1.5 + Math.random() * 3.5,
+          isBlinking: false
+        };
+        state.balls.push(ball);
+        return ball;
+      }
+
+      function spawnParticles(x, y, color, count = 14, speed = 220, star = false) {
+        for (let i = 0; i < count; i++) {
+          const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
+          const spd = speed * (0.45 + Math.random() * 0.8);
+          state.particles.push({
+            x, y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 45,
+            r: (star ? 4.5 : 3) + Math.random() * 4.5,
+            color,
+            alpha: 1,
+            life: 0.45 + Math.random() * 0.35,
+            maxLife: 0.8,
+            star: star || Math.random() > 0.62,
+            rot: Math.random() * Math.PI
+          });
+        }
+      }
+
+      function spawnRing(x, y, r, color) {
+        state.rings.push({ x, y, r, maxR: r * 2.5, alpha: 0.9, color });
+      }
+
+      function spawnFloatText(x, y, text, color = "#ffe8b6", size = 18) {
+        state.floatTexts.push({ x, y, text, color, size, vy: -68, life: 0.88, maxLife: 0.88 });
+      }
+
+      function triggerShake(mag = 4, dur = 0.14) {
+        state.shakeMag = Math.max(state.shakeMag, mag);
+        state.shakeTime = Math.max(state.shakeTime, dur);
+      }
+
+      function addScore(base, x, y, tagText = null, color = "#ffe09e") {
+        if (state.phase === "title") {
+          spawnFloatText(x, y, "啵~", "#ffe09e", 16);
+          return;
+        }
+        const mult = state.feverTimer > 0 ? Math.max(2, state.combo) : Math.max(1, Math.min(8, state.combo));
+        const earned = Math.round(base * (1 + (mult - 1) * 0.35) * (state.feverTimer > 0 ? 1.5 : 1));
+        state.score += earned;
+        scoreValEl.textContent = state.score.toLocaleString();
+        const label = tagText || `+${earned}`;
+        spawnFloatText(x, y, label, color, earned >= 45 ? 21 : 17);
+      }
+
+      function bumpCombo() {
+        if (state.phase !== "playing") return;
+        state.combo = Math.min(8, state.combo + 1);
+        state.comboTimer = 2.6;
+        if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+        if (state.combo >= 2) {
+          comboPillEl.style.display = "inline-flex";
+          comboValEl.textContent = `x${state.combo}`;
+        }
+      }
+
+      function addCupEnergy(amount) {
+        if (state.phase !== "playing") return;
+        if (state.feverTimer > 0) return;
+        state.cupFill = Math.min(1, state.cupFill + amount);
+        if (state.cupFill >= 1) {
+          state.feverTimer = 5.5;
+          state.cupFill = 0;
+          sound.playSparkle();
+          triggerShake(6, 0.22);
+          showToast("🎉 晚安特调满杯！Fever 翻倍时间", 2100);
+          spawnParticles(CUP_AREA.cx, CUP_AREA.top + 16, "#ffd884", 26, 290, true);
+        }
+      }
+
+      // 戳爆一个情绪球
+      function popBall(ball, { viaCup = false, chain = false } = {}) {
+        const idx = state.balls.indexOf(ball);
+        if (idx === -1) return;
+        state.balls.splice(idx, 1);
+
+        if (state.pointer.grabbed === ball) {
+          state.pointer.grabbed = null;
+          state.pointer.isDragging = false;
+        }
+
+        // 处理彩蛋球效果
+        if (ball.isSpecial) {
+          sound.playSparkle();
+          triggerShake(7, 0.24);
+          spawnRing(ball.x, ball.y, ball.r * 1.4, "#ffe28a");
+          spawnParticles(ball.x, ball.y, "#ffe28a", 28, 300, true);
+
+          if (ball.specialType === "cat") {
+            showToast("🐾 幸运猫爪！清空周围烦恼", 1700);
+            const nearby = state.balls.filter((b) => Math.hypot(b.x - ball.x, b.y - ball.y) < 175 && !b.isSpecial);
+            nearby.forEach((b) => popBall(b, { chain: true }));
+            addScore(88, ball.x, ball.y, "🐾 幸运清屏 +88", "#ffe896");
+          } else {
+            showToast("🍵 晚安特调！时间 +5 秒", 1700);
+            if (state.mode === "timed" && state.phase === "playing") {
+              state.timeLeft = Math.min(99, state.timeLeft + 5);
+            }
+            addCupEnergy(0.42);
+            addScore(68, ball.x, ball.y, "⏱ +5秒 / +68", "#a8ffdf");
+          }
+          return;
+        }
+
+        // 普通球与自定义球反馈
+        bumpCombo();
+        const cfg = TIER_CONFIG[Math.min(ball.tier, TIER_CONFIG.length - 1)];
+        const baseScore = ball.custom ? 42 : cfg.score;
+
+        if (!chain) {
+          viaCup ? sound.playSplash() : sound.playPop(state.combo, ball.tier);
+        }
+        spawnRing(ball.x, ball.y, ball.r, ball.c1);
+        spawnParticles(ball.x, ball.y, ball.c1, ball.custom ? 20 : 14, viaCup ? 180 : 230, ball.tier >= 2 || ball.custom);
+
+        if (state.phase === "playing") {
+          state.popped += 1;
+          state.moodCounts[ball.label] = (state.moodCounts[ball.label] || 0) + 1;
+          addCupEnergy(viaCup ? 0.24 : 0.085 + ball.tier * 0.03);
+        }
+
+        const msg = ball.custom
+          ? "烦恼已碎！✨"
+          : viaCup
+            ? "已榨成好运 🥤"
+            : null;
+        addScore(viaCup ? Math.round(baseScore * 1.45) : baseScore, ball.x, ball.y, msg, ball.c1);
+
+        if (state.combo >= 4 && !chain && state.phase === "playing") {
+          state.hitstop = 0.022;
+          triggerShake(3.2, 0.09);
+        }
+      }
+
+      // 同级碰撞合成（情绪炼金）
+      function mergeBalls(a, b) {
+        if (a.isSpecial || b.isSpecial) return false;
+        if (a.tier !== b.tier || a.tier >= TIER_CONFIG.length - 1) return false;
+
+        const mx = (a.x + b.x) * 0.5;
+        const my = (a.y + b.y) * 0.5;
+        const nextTier = a.tier + 1;
+
+        state.balls = state.balls.filter((item) => item !== a && item !== b);
+        if (state.pointer.grabbed === a || state.pointer.grabbed === b) {
+          state.pointer.grabbed = null;
+          state.pointer.isDragging = false;
+        }
+
+        const created = createBall({ tier: nextTier, x: mx, y: my });
+        created.vy = -120;
+        created.squishX = 1.28;
+        created.squishY = 0.78;
+        created.displayR = created.r * 0.45;
+
+        sound.playMerge(nextTier);
+        bumpCombo();
+        spawnRing(mx, my, created.r * 1.2, "#ffe09e");
+        spawnParticles(mx, my, created.c1, 20, 260, true);
+        triggerShake(4.2, 0.12);
+
+        if (state.phase === "playing") {
+          state.merged += 1;
+          addCupEnergy(0.22);
+        }
+        const tierScore = TIER_CONFIG[nextTier].score * 2;
+        addScore(tierScore, mx, my - 10, `✨ 炼成「${created.label}」`, "#ffe59e");
+        if (nextTier === TIER_CONFIG.length - 1 && state.phase === "playing") {
+          showToast(`🌟 恭喜炼出顶级好运「${created.label}」！`, 1900);
+        }
+        return true;
+      }
+
+      // ============================================================
+      // 5. 游戏流程控制
+      // ============================================================
+      function resetArena(seedCount = 9) {
+        state.balls = [];
+        state.particles = [];
+        state.rings = [];
+        state.floatTexts = [];
+        state.trail = [];
+        state.score = 0;
+        state.timeLeft = GAME_DURATION;
+        state.combo = 0;
+        state.comboTimer = 0;
+        state.maxCombo = 1;
+        state.popped = 0;
+        state.merged = 0;
+        state.customCount = 0;
+        state.moodCounts = {};
+        state.cupFill = 0;
+        state.feverTimer = 0;
+        state.spawnTimer = 0.45;
+        state.specialTimer = 7.5;
+
+        scoreValEl.textContent = "0";
+        timerValEl.textContent = state.mode === "timed" ? String(GAME_DURATION) : "∞";
+        timerPillEl.classList.remove("timer-low");
+        comboPillEl.style.display = "none";
+
+        // 预先撒入一批情绪球，开场就饱满好玩
+        for (let i = 0; i < seedCount; i++) {
+          const tier = i < 2 ? 1 : 0;
+          const b = createBall({
+            tier,
+            x: 54 + (i % 4) * 86 + (Math.random() - 0.5) * 26,
+            y: 190 + Math.floor(i / 4) * 105 + Math.random() * 26
+          });
+          b.displayR = b.r;
+          b.vy = (Math.random() - 0.5) * 40;
+        }
+      }
+
+      function startGame(mode) {
+        sound.unlock();
+        sound.playSparkle();
+        state.mode = mode;
+        state.phase = "playing";
+        startOverlay.classList.add("hidden");
+        receiptOverlay.classList.remove("open");
+        hudTop.classList.remove("is-hidden");
+        hudBottom.style.opacity = "1";
+        hudBottom.style.pointerEvents = "auto";
+        resetArena(10);
+        showToast(mode === "timed" ? "🫧 戳爆或拖拽合成，45 秒冲榜！" : "🌙 无限摸鱼模式，随心捏爆烦恼");
+      }
+
+      function openReceipt() {
+        if (state.phase === "receipt") return;
+        state.phase = "receipt";
+        hudBottom.style.opacity = "0";
+        hudBottom.style.pointerEvents = "none";
+        closeWorryDrawer();
+
+        // 计算最常捏爆情绪
+        let topMood = "无";
+        let maxCount = 0;
+        for (const [k, v] of Object.entries(state.moodCounts)) {
+          if (v > maxCount) {
+            maxCount = v;
+            topMood = k;
+          }
+        }
+        const now = new Date();
+        const pad = (n) => String(n).padStart(2, "0");
+        const dateStr = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+        const orderNo = `NO.${String(Math.floor(1000 + Math.random() * 8999))}`;
+        const quote = PRESCRIPTION_QUOTES[Math.floor(Math.random() * PRESCRIPTION_QUOTES.length)];
+        const title = pickTitle(state);
+
+        state.lastReport = {
+          orderNo,
+          dateStr,
+          title,
+          score: state.score,
+          popped: state.popped,
+          merged: state.merged,
+          maxCombo: state.maxCombo,
+          topMood,
+          customCount: state.customCount,
+          quote
+        };
+
+        document.getElementById("rcMeta").textContent = `${orderNo} · ${dateStr}`;
+        document.getElementById("rcTitle").textContent = title;
+        document.getElementById("rcScore").textContent = state.score.toLocaleString();
+        document.getElementById("rcPopped").textContent = `${state.popped} 个`;
+        document.getElementById("rcMerged").textContent = `${state.merged} 次`;
+        document.getElementById("rcMaxCombo").textContent = `x${state.maxCombo}`;
+        document.getElementById("rcTopMood").textContent = topMood;
+        document.getElementById("rcCustomCount").textContent = `${state.customCount} 条`;
+        document.getElementById("rcQuote").textContent = quote;
+
+        // 重置出纸动画
+        const paper = document.getElementById("receiptPaper");
+        paper.style.animation = "none";
+        void paper.offsetWidth;
+        paper.style.animation = "";
+
+        receiptOverlay.classList.add("open");
+        sound.playPrinter();
+      }
+
+      function backToHome() {
+        state.phase = "title";
+        receiptOverlay.classList.remove("open");
+        startOverlay.classList.remove("hidden");
+        hudTop.classList.add("is-hidden");
+        hudBottom.style.opacity = "0";
+        hudBottom.style.pointerEvents = "none";
+        resetArena(9);
+      }
+
+      // ============================================================
+      // 6. 物理更新循环
+      // ============================================================
+      function update(dt) {
+        state.time += dt;
+
+        // 震屏衰减
+        if (state.shakeTime > 0) {
+          state.shakeTime = Math.max(0, state.shakeTime - dt);
+        }
+
+        // 微顿帧（Hitstop）增加连击爽感
+        if (state.hitstop > 0) {
+          state.hitstop = Math.max(0, state.hitstop - dt);
+          return;
+        }
+
+        // 连击计时与 Fever 计时
+        if (state.comboTimer > 0) {
+          state.comboTimer -= dt;
+          if (state.comboTimer <= 0) {
+            state.combo = 0;
+            comboPillEl.style.display = "none";
+          }
+        }
+        if (state.feverTimer > 0) {
+          state.feverTimer = Math.max(0, state.feverTimer - dt);
+        }
+
+        // 限时挑战倒计时
+        if (state.phase === "playing" && state.mode === "timed") {
+          state.timeLeft -= dt;
+          const displaySec = Math.max(0, Math.ceil(state.timeLeft));
+          timerValEl.textContent = String(displaySec);
+          if (displaySec <= 10) {
+            timerPillEl.classList.add("timer-low");
+          } else {
+            timerPillEl.classList.remove("timer-low");
+          }
+          if (state.timeLeft <= 0) {
+            openReceipt();
+            return;
+          }
+        }
+
+        // 自动补充情绪气泡（保持画面充盈、随时有球可戳可合）
+        if (state.phase !== "receipt") {
+          const maxCount = state.phase === "title" ? 11 : state.feverTimer > 0 ? 15 : 13;
+          state.spawnTimer -= dt;
+          if (state.spawnTimer <= 0 && state.balls.length < maxCount) {
+            const tier = Math.random() < 0.78 ? 0 : 1;
+            createBall({ tier });
+            state.spawnTimer = state.feverTimer > 0 ? 0.55 : state.balls.length < 6 ? 0.45 : 1.05;
+          }
+          // 彩蛋球定时降临
+          if (state.phase === "playing") {
+            state.specialTimer -= dt;
+            if (state.specialTimer <= 0 && state.balls.filter((b) => b.isSpecial).length === 0) {
+              createBall({ isSpecial: true, specialType: Math.random() < 0.55 ? "cat" : "tea" });
+              state.specialTimer = 11 + Math.random() * 4;
+              showToast("✨ 店主投递了一颗幸运彩蛋！", 1500);
+            }
+          }
+        }
+
+        // 底部安全地板（留出暖光特调杯空间）
+        const floorY = LOGIC_H - 140;
+
+        // 更新所有情绪球
+        for (let i = 0; i < state.balls.length; i++) {
+          const b = state.balls[i];
+          b.pulsePhase += dt * 2.8;
+          b.displayR += (b.r - b.displayR) * Math.min(1, dt * 12);
+          b.squishX += (1 - b.squishX) * Math.min(1, dt * 14);
+          b.squishY += (1 - b.squishY) * Math.min(1, dt * 14);
+
+          // 眨眼计时
+          b.blinkTimer -= dt;
+          if (b.blinkTimer <= 0) {
+            if (b.isBlinking) {
+              b.isBlinking = false;
+              b.blinkTimer = 2.0 + Math.random() * 3.5;
+            } else {
+              b.isBlinking = true;
+              b.blinkTimer = 0.14;
+            }
+          }
+
+          if (state.pointer.grabbed === b && state.pointer.isDragging) {
+            // 弹簧跟随手指/鼠标
+            const dx = state.pointer.x - b.x;
+            const dy = state.pointer.y - b.y;
+            b.vx = dx * 16;
+            b.vy = dy * 16;
+            b.x += b.vx * dt;
+            b.y += b.vy * dt;
+            b.squishX = 1 + Math.min(0.14, Math.hypot(b.vx, b.vy) * 0.00025);
+            b.squishY = 1 / b.squishX;
+            continue;
+          }
+
+          // 重力与轻微漂浮阻尼
+          const gScale = state.phase === "title" ? 0.55 : 1;
+          b.vy += GRAVITY * gScale * dt;
+          b.vx *= Math.pow(0.92, dt * 60 * 0.08);
+          b.vy *= Math.pow(0.96, dt * 60 * 0.08);
+
+          b.x += b.vx * dt;
+          b.y += b.vy * dt;
+          b.angle += b.vAngle * dt;
+          b.angle *= Math.pow(0.94, dt);
+
+          // 左右边界回弹
+          if (b.x - b.r < 10) {
+            b.x = 10 + b.r;
+            if (b.vx < -40) {
+              b.squishX = 0.86;
+              b.squishY = 1.14;
+            }
+            b.vx = Math.abs(b.vx) * 0.62;
+          } else if (b.x + b.r > LOGIC_W - 10) {
+            b.x = LOGIC_W - 10 - b.r;
+            if (b.vx > 40) {
+              b.squishX = 0.86;
+              b.squishY = 1.14;
+            }
+            b.vx = -Math.abs(b.vx) * 0.62;
+          }
+
+          // 顶部柔和限制（防止球飞出屏幕消失）
+          if (b.y < 68 + b.r && b.vy < 0 && b.y > -20) {
+            b.y = 68 + b.r;
+            b.vy = Math.abs(b.vy) * 0.45;
+          }
+
+          // 底部地板回弹（特调杯区域允许被拖入回收）
+          if (b.y + b.r > floorY) {
+            b.y = floorY - b.r;
+            if (b.vy > 85) {
+              b.squishX = 1.16;
+              b.squishY = 0.84;
+            }
+            b.vy = -Math.abs(b.vy) * 0.42;
+            b.vx *= 0.9;
+          }
+        }
+
+        // 圆-圆碰撞检测与弹性分离（拖拽同级球可直接触发合成，并带轻微磁吸提示）
+        let mergedThisFrame = false;
+        for (let i = 0; i < state.balls.length && !mergedThisFrame; i++) {
+          for (let j = i + 1; j < state.balls.length; j++) {
+            const a = state.balls[i];
+            const b = state.balls[j];
+            if (!a || !b) continue;
+            const dx = b.x - a.x;
+            const dy = b.y - a.y;
+            const dist = Math.hypot(dx, dy) || 0.001;
+            const minDist = a.r + b.r - 1;
+            const isDraggedPair = state.pointer.isDragging && (state.pointer.grabbed === a || state.pointer.grabbed === b);
+            const canMerge = !a.isSpecial && !b.isSpecial && a.tier === b.tier && a.tier < TIER_CONFIG.length - 1;
+
+            // 磁吸引导：拖到附近时轻轻互相拉近，增强炼金手感
+            if (isDraggedPair && canMerge && dist < minDist + 32 && dist >= minDist) {
+              const other = state.pointer.grabbed === a ? b : a;
+              const pull = (state.pointer.grabbed === a ? 1 : -1) * 140 * dt;
+              other.vx -= (dx / dist) * pull;
+              other.vy -= (dy / dist) * pull;
+            }
+
+            if (dist < minDist) {
+              if (isDraggedPair && canMerge) {
+                mergeBalls(a, b);
+                mergedThisFrame = true;
+                break;
+              }
+
+              const nx = dx / dist;
+              const ny = dy / dist;
+              const overlap = (minDist - dist) * 0.52;
+              a.x -= nx * overlap;
+              a.y -= ny * overlap;
+              b.x += nx * overlap;
+              b.y += ny * overlap;
+
+              const rvx = b.vx - a.vx;
+              const rvy = b.vy - a.vy;
+              const velAlongNormal = rvx * nx + rvy * ny;
+              if (velAlongNormal < 0) {
+                const restitution = 0.45;
+                const imp = -(1 + restitution) * velAlongNormal * 0.5;
+                a.vx -= imp * nx;
+                a.vy -= imp * ny;
+                b.vx += imp * nx;
+                b.vy += imp * ny;
+
+                if (Math.abs(velAlongNormal) > 70) {
+                  a.squishX = 1.09; a.squishY = 0.92;
+                  b.squishX = 1.09; b.squishY = 0.92;
+                }
+              }
+            }
+          }
+        }
+
+        // 更新粒子
+        for (let i = state.particles.length - 1; i >= 0; i--) {
+          const p = state.particles[i];
+          p.life -= dt;
+          if (p.life <= 0) {
+            state.particles.splice(i, 1);
+            continue;
+          }
+          p.vy += 320 * dt;
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.rot += dt * 4.5;
+          p.alpha = p.life / p.maxLife;
+        }
+
+        // 更新波纹圈
+        for (let i = state.rings.length - 1; i >= 0; i--) {
+          const r = state.rings[i];
+          r.r += (r.maxR - r.r) * Math.min(1, dt * 11);
+          r.alpha -= dt * 2.5;
+          if (r.alpha <= 0) state.rings.splice(i, 1);
+        }
+
+        // 更新飘字
+        for (let i = state.floatTexts.length - 1; i >= 0; i--) {
+          const ft = state.floatTexts[i];
+          ft.life -= dt;
+          ft.y += ft.vy * dt;
+          ft.vy *= 0.93;
+          if (ft.life <= 0) state.floatTexts.splice(i, 1);
+        }
+
+        // 更新划动星光拖尾
+        for (let i = state.trail.length - 1; i >= 0; i--) {
+          state.trail[i].life -= dt * 4.5;
+          if (state.trail[i].life <= 0) state.trail.splice(i, 1);
+        }
+
+        // 更新杯中气泡
+        for (const cb of state.cupBubbles) {
+          cb.y -= cb.speed * dt;
+          if (cb.y < 0) {
+            cb.y = 58 + Math.random() * 14;
+            cb.x = (Math.random() - 0.5) * 118;
+          }
+        }
+      }
+
+      // ============================================================
+      // 7. 精致 Canvas 渲染引擎
+      // ============================================================
+      function drawBackground() {
+        const isFever = state.feverTimer > 0;
+        const grad = ctx.createLinearGradient(0, 0, 0, LOGIC_H);
+        if (isFever) {
+          grad.addColorStop(0, "#241838");
+          grad.addColorStop(0.55, "#42223d");
+          grad.addColorStop(1, "#4e2d32");
+        } else {
+          grad.addColorStop(0, "#14162c");
+          grad.addColorStop(0.52, "#1f1d3a");
+          grad.addColorStop(1, "#2f2238");
+        }
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, LOGIC_W, LOGIC_H);
+
+        // 暖色灯光光晕（窗外散景）
+        for (const bk of state.bokeh) {
+          const bx = bk.x + Math.sin(state.time * bk.drift) * 14;
+          const by = bk.y + Math.cos(state.time * bk.drift * 0.8) * 10;
+          const rg = ctx.createRadialGradient(bx, by, 4, bx, by, bk.r);
+          rg.addColorStop(0, isFever ? "rgba(255, 206, 128, 0.14)" : bk.color);
+          rg.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.fillStyle = rg;
+          ctx.beginPath();
+          ctx.arc(bx, by, bk.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 便利店温暖橱窗顶灯线条装饰
+        ctx.save();
+        ctx.strokeStyle = isFever ? "rgba(255, 224, 146, 0.38)" : "rgba(255, 210, 152, 0.18)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(28, 92);
+        ctx.lineTo(LOGIC_W - 28, 92);
+        ctx.stroke();
+
+        // 顶部小串灯
+        for (let i = 0; i < 9; i++) {
+          const lx = 44 + i * 37.5;
+          const glow = 0.55 + Math.sin(state.time * 3 + i * 0.9) * 0.35;
+          const lg = ctx.createRadialGradient(lx, 92, 1, lx, 92, 11);
+          lg.addColorStop(0, `rgba(255, 234, 178, ${glow})`);
+          lg.addColorStop(1, "rgba(255, 200, 110, 0)");
+          ctx.fillStyle = lg;
+          ctx.beginPath();
+          ctx.arc(lx, 92, 11, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = `rgba(255, 244, 214, ${0.7 + glow * 0.3})`;
+          ctx.beginPath();
+          ctx.arc(lx, 92, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // 闪烁星尘
+        for (const s of state.stars) {
+          const alpha = 0.25 + (Math.sin(state.time * s.speed + s.phase) * 0.5 + 0.5) * 0.65;
+          ctx.fillStyle = `rgba(255, 242, 214, ${alpha})`;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 柔和的玻璃柜台底座横线
+        ctx.fillStyle = "rgba(255, 226, 188, 0.05)";
+        ctx.fillRect(0, LOGIC_H - 140, LOGIC_W, 140);
+        ctx.strokeStyle = "rgba(255, 224, 182, 0.16)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(0, LOGIC_H - 140);
+        ctx.lineTo(LOGIC_W, LOGIC_H - 140);
+        ctx.stroke();
+      }
+
+      // 绘制底部「晚安特调能量杯」
+      function drawMoodCup() {
+        const cx = CUP_AREA.cx;
+        const top = CUP_AREA.top + 8;
+        const wTop = 138;
+        const wBot = 108;
+        const h = 68;
+
+        const isDragOver = state.pointer.isDragging && state.pointer.y > top - 44;
+        const fillRatio = state.feverTimer > 0 ? 1 : Math.max(0.14, state.cupFill);
+
+        ctx.save();
+        if (isDragOver || state.feverTimer > 0) {
+          const aura = ctx.createRadialGradient(cx, top + h * 0.5, 10, cx, top + h * 0.5, 108);
+          aura.addColorStop(0, isDragOver ? "rgba(255, 214, 128, 0.42)" : "rgba(255, 178, 118, 0.28)");
+          aura.addColorStop(1, "rgba(255, 180, 120, 0)");
+          ctx.fillStyle = aura;
+          ctx.beginPath();
+          ctx.arc(cx, top + h * 0.5, 108, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 玻璃杯轮廓路径辅助函数（避免 restore() 不恢复 path 导致描边错位）
+        const traceCupPath = () => {
+          ctx.beginPath();
+          ctx.moveTo(cx - wTop / 2, top);
+          ctx.lineTo(cx + wTop / 2, top);
+          ctx.lineTo(cx + wBot / 2, top + h);
+          ctx.quadraticCurveTo(cx, top + h + 10, cx - wBot / 2, top + h);
+          ctx.closePath();
+        };
+
+        // 玻璃底色
+        traceCupPath();
+        ctx.fillStyle = "rgba(255, 248, 236, 0.09)";
+        ctx.fill();
+
+        ctx.save();
+        traceCupPath();
+        ctx.clip();
+
+        // 液面高度与正弦波
+        const liquidTop = top + h * (1 - fillRatio * 0.88);
+        const liqGrad = ctx.createLinearGradient(cx, liquidTop, cx, top + h);
+        if (state.feverTimer > 0) {
+          liqGrad.addColorStop(0, "#ffe48a");
+          liqGrad.addColorStop(1, "#ff7c6e");
+        } else {
+          liqGrad.addColorStop(0, "rgba(255, 200, 132, 0.88)");
+          liqGrad.addColorStop(1, "rgba(182, 116, 224, 0.85)");
+        }
+        ctx.fillStyle = liqGrad;
+        ctx.beginPath();
+        ctx.moveTo(cx - wTop / 2 - 6, top + h + 18);
+        for (let x = -wTop / 2 - 6; x <= wTop / 2 + 6; x += 6) {
+          const wave = Math.sin(state.time * 4.2 + x * 0.06) * (isDragOver ? 5 : 3);
+          ctx.lineTo(cx + x, liquidTop + wave);
+        }
+        ctx.lineTo(cx + wTop / 2 + 6, top + h + 18);
+        ctx.closePath();
+        ctx.fill();
+
+        // 杯中上升气泡
+        for (const cb of state.cupBubbles) {
+          if (top + cb.y > liquidTop + 2) {
+            ctx.fillStyle = `rgba(255, 255, 255, ${cb.alpha})`;
+            ctx.beginPath();
+            ctx.arc(cx + cb.x, top + cb.y, cb.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        ctx.restore();
+
+        // 重新追踪杯体轮廓进行描边
+        traceCupPath();
+        ctx.strokeStyle = isDragOver ? "rgba(255, 228, 146, 0.92)" : "rgba(255, 240, 214, 0.48)";
+        ctx.lineWidth = isDragOver ? 2.4 : 1.7;
+        ctx.stroke();
+
+        // 左侧玻璃高光条
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.28)";
+        ctx.lineWidth = 3;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(cx - wTop / 2 + 12, top + 12);
+        ctx.lineTo(cx - wBot / 2 + 10, top + h - 10);
+        ctx.stroke();
+
+        // 杯口高光椭圆边
+        ctx.strokeStyle = "rgba(255, 244, 224, 0.35)";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(cx - wTop / 2 + 2, top);
+        ctx.lineTo(cx + wTop / 2 - 2, top);
+        ctx.stroke();
+
+        // 吸管装饰（置于杯后偏右）
+        ctx.strokeStyle = "rgba(255, 232, 200, 0.72)";
+        ctx.lineWidth = 6;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(cx + 30, top - 1);
+        ctx.lineTo(cx + 46, top - 24);
+        ctx.stroke();
+
+        // 杯身提示文字
+        ctx.fillStyle = isDragOver ? "#fff4c6" : "rgba(255, 246, 233, 0.92)";
+        ctx.font = `700 11px ${FONT_FAMILY}`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        const cupLabel = state.feverTimer > 0
+          ? `FEVER 翻倍 ${state.feverTimer.toFixed(1)}s`
+          : isDragOver
+            ? "松手榨成好运 ✨"
+            : `拖入特调杯 ${Math.round(state.cupFill * 100)}%`;
+        ctx.fillText(cupLabel, cx, top + h * 0.56);
+        ctx.restore();
+      }
+
+      // 拖拽时的「同级合成引力连线」提示
+      function drawMergeHints() {
+        const grabbed = state.pointer.grabbed;
+        if (!grabbed || !state.pointer.isDragging || grabbed.isSpecial || grabbed.tier >= TIER_CONFIG.length - 1) return;
+
+        for (const other of state.balls) {
+          if (other === grabbed || other.isSpecial || other.tier !== grabbed.tier) continue;
+          const dist = Math.hypot(other.x - grabbed.x, other.y - grabbed.y);
+          if (dist < 170) {
+            const alpha = Math.max(0.2, 1 - dist / 170);
+            ctx.save();
+            ctx.setLineDash([6, 6]);
+            ctx.strokeStyle = `rgba(255, 224, 138, ${alpha * 0.85})`;
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(grabbed.x, grabbed.y);
+            ctx.lineTo(other.x, other.y);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.strokeStyle = `rgba(255, 232, 152, ${alpha})`;
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.arc(other.x, other.y, other.r + 7 + Math.sin(state.time * 9) * 2, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+      }
+
+      // 绘制果冻表情
+      function drawFace(b, r) {
+        const eyeOffsetX = r * 0.27;
+        const eyeY = -r * 0.24;
+        ctx.save();
+        ctx.strokeStyle = "rgba(44, 28, 46, 0.78)";
+        ctx.fillStyle = "rgba(44, 28, 46, 0.78)";
+        ctx.lineWidth = Math.max(1.6, r * 0.055);
+        ctx.lineCap = "round";
+
+        if (b.isSpecial && b.specialType === "cat") {
+          // 幸运猫爪小耳朵 + 开心眼
+          ctx.beginPath();
+          ctx.arc(-eyeOffsetX, eyeY, r * 0.075, Math.PI, 0);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(eyeOffsetX, eyeY, r * 0.075, Math.PI, 0);
+          ctx.stroke();
+        } else if (b.face === "star") {
+          ctx.fillStyle = "rgba(255, 250, 210, 0.96)";
+          [-eyeOffsetX, eyeOffsetX].forEach((ex) => {
+            ctx.beginPath();
+            ctx.arc(ex, eyeY, r * 0.07, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        } else if (b.isBlinking || b.face === "sleepy") {
+          ctx.beginPath();
+          ctx.moveTo(-eyeOffsetX - 3.5, eyeY);
+          ctx.lineTo(-eyeOffsetX + 3.5, eyeY);
+          ctx.moveTo(eyeOffsetX - 3.5, eyeY);
+          ctx.lineTo(eyeOffsetX + 3.5, eyeY);
+          ctx.stroke();
+        } else if (b.face === "happy" || b.face === "love") {
+          ctx.beginPath();
+          ctx.arc(-eyeOffsetX, eyeY + 1, 3.6, Math.PI * 1.1, Math.PI * 1.9);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(eyeOffsetX, eyeY + 1, 3.6, Math.PI * 1.1, Math.PI * 1.9);
+          ctx.stroke();
+        } else {
+          ctx.beginPath();
+          ctx.arc(-eyeOffsetX, eyeY, 2.5, 0, Math.PI * 2);
+          ctx.arc(eyeOffsetX, eyeY, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 腮红
+        ctx.fillStyle = "rgba(255, 130, 148, 0.34)";
+        ctx.beginPath();
+        ctx.ellipse(-eyeOffsetX - 4, eyeY + 6, 4.5, 2.5, 0, 0, Math.PI * 2);
+        ctx.ellipse(eyeOffsetX + 4, eyeY + 6, 4.5, 2.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // 绘制单颗 Q 弹果冻情绪球
+      function drawBall(b) {
+        const pulse = b.isSpecial ? 1 + Math.sin(b.pulsePhase * 2) * 0.05 : 1 + Math.sin(b.pulsePhase) * 0.018;
+        const r = b.displayR * pulse;
+
+        ctx.save();
+        ctx.translate(b.x, b.y);
+        ctx.rotate(b.angle);
+        ctx.scale(b.squishX, b.squishY);
+
+        // 柔和外发光
+        const glowR = r * (b.isSpecial ? 1.55 : 1.32);
+        const outer = ctx.createRadialGradient(0, 0, r * 0.55, 0, 0, glowR);
+        outer.addColorStop(0, b.glow);
+        outer.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = outer;
+        ctx.beginPath();
+        ctx.arc(0, 0, glowR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 彩蛋球金色虚线星环
+        if (b.isSpecial) {
+          ctx.save();
+          ctx.rotate(state.time * 1.4);
+          ctx.setLineDash([5, 6]);
+          ctx.strokeStyle = "rgba(255, 240, 174, 0.85)";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(0, 0, r + 6, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 自定义烦恼专属金色描边光环
+        if (b.custom) {
+          ctx.strokeStyle = "rgba(255, 232, 160, 0.9)";
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.arc(0, 0, r + 3.5, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // 主果冻球体渐变
+        const bodyGrad = ctx.createRadialGradient(-r * 0.32, -r * 0.34, r * 0.12, 0, 0, r);
+        bodyGrad.addColorStop(0, "#fff8f0");
+        bodyGrad.addColorStop(0.24, b.c1);
+        bodyGrad.addColorStop(1, b.c2);
+        ctx.fillStyle = bodyGrad;
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 玻璃内高光反射
+        ctx.fillStyle = "rgba(255, 255, 255, 0.38)";
+        ctx.beginPath();
+        ctx.ellipse(-r * 0.28, -r * 0.44, r * 0.36, r * 0.16, -0.45, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 边缘细描边
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.42)";
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        ctx.arc(0, 0, r - 0.5, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // 表情
+        drawFace(b, r);
+
+        // 情绪文字（自适应字号确保长短词都精致居中）
+        const textLen = b.label.length;
+        const fontSize = textLen <= 2 ? Math.max(12, r * 0.39)
+          : textLen <= 4 ? Math.max(10.5, r * 0.31)
+          : Math.max(9.5, r * 0.25);
+        ctx.font = `800 ${fontSize}px ${FONT_FAMILY}`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = b.tier >= 2 || b.isSpecial ? "#36202a" : "#24192b";
+        ctx.fillText(b.label, 0, r * 0.24);
+
+        ctx.restore();
+      }
+
+      // 绘制五角星粒子
+      function drawStar(x, y, r, rot) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rot);
+        ctx.beginPath();
+        for (let i = 0; i < 5; i++) {
+          const a1 = (i * 2 * Math.PI) / 5 - Math.PI / 2;
+          const a2 = a1 + Math.PI / 5;
+          ctx.lineTo(Math.cos(a1) * r, Math.sin(a1) * r);
+          ctx.lineTo(Math.cos(a2) * r * 0.45, Math.sin(a2) * r * 0.45);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function render() {
+        ctx.save();
+        if (state.shakeTime > 0) {
+          const s = state.shakeMag * (state.shakeTime / 0.16);
+          ctx.translate((Math.random() - 0.5) * s * 2, (Math.random() - 0.5) * s * 2);
+        }
+
+        drawBackground();
+        drawMoodCup();
+        drawMergeHints();
+
+        // 划动星光拖尾
+        if (state.trail.length > 1) {
+          for (let i = 1; i < state.trail.length; i++) {
+            const p0 = state.trail[i - 1];
+            const p1 = state.trail[i];
+            ctx.strokeStyle = `rgba(255, 224, 152, ${Math.max(0, p1.life) * 0.65})`;
+            ctx.lineWidth = Math.max(1, p1.life * 8);
+            ctx.lineCap = "round";
+            ctx.beginPath();
+            ctx.moveTo(p0.x, p0.y);
+            ctx.lineTo(p1.x, p1.y);
+            ctx.stroke();
+          }
+        }
+
+        // 所有情绪球（拖拽中的置于最上层）
+        const grabbed = state.pointer.grabbed;
+        for (const b of state.balls) {
+          if (b !== grabbed) drawBall(b);
+        }
+        if (grabbed) drawBall(grabbed);
+
+        // 冲击波纹
+        for (const ring of state.rings) {
+          ctx.strokeStyle = ring.color;
+          ctx.globalAlpha = Math.max(0, ring.alpha * 0.72);
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(ring.x, ring.y, ring.r, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+
+        // 粒子
+        for (const p of state.particles) {
+          ctx.fillStyle = p.color;
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          if (p.star) {
+            drawStar(p.x, p.y, p.r, p.rot);
+          } else {
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        ctx.globalAlpha = 1;
+
+        // 飘字反馈
+        for (const ft of state.floatTexts) {
+          const alpha = Math.min(1, (ft.life / ft.maxLife) * 1.4);
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, alpha);
+          ctx.font = `800 ${ft.size}px ${FONT_FAMILY}`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.strokeStyle = "rgba(24, 16, 32, 0.72)";
+          ctx.lineWidth = 3.5;
+          ctx.strokeText(ft.text, ft.x, ft.y);
+          ctx.fillStyle = ft.color;
+          ctx.fillText(ft.text, ft.x, ft.y);
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      // ============================================================
+      // 8. 指针交互：轻点捏爆 / 滑动连消 / 拖拽合成 / 投杯回收
+      // ============================================================
+      function findBallAt(x, y, pad = 6) {
+        for (let i = state.balls.length - 1; i >= 0; i--) {
+          const b = state.balls[i];
+          if (Math.hypot(x - b.x, y - b.y) <= b.r + pad) return b;
+        }
+        return null;
+      }
+
+      canvas.addEventListener("pointerdown", (e) => {
+        if (state.phase === "receipt") return;
+        sound.unlock();
+        canvas.setPointerCapture(e.pointerId);
+        const pt = getCanvasPoint(e);
+        const hit = findBallAt(pt.x, pt.y);
+
+        state.pointer.down = true;
+        state.pointer.x = pt.x;
+        state.pointer.y = pt.y;
+        state.pointer.startX = pt.x;
+        state.pointer.startY = pt.y;
+        state.pointer.downTime = performance.now();
+        state.pointer.grabbed = hit;
+        state.pointer.isDragging = false;
+        state.pointer.isSwiping = false;
+        state.pointer.lastSwipedId = -1;
+        state.trail = [{ x: pt.x, y: pt.y, life: 1 }];
+      });
+
+      canvas.addEventListener("pointermove", (e) => {
+        if (!state.pointer.down) return;
+        const pt = getCanvasPoint(e);
+        const moveDist = Math.hypot(pt.x - state.pointer.startX, pt.y - state.pointer.startY);
+        const stepDist = Math.hypot(pt.x - state.pointer.x, pt.y - state.pointer.y);
+        state.pointer.x = pt.x;
+        state.pointer.y = pt.y;
+        state.trail.push({ x: pt.x, y: pt.y, life: 1 });
+        if (state.trail.length > 22) state.trail.shift();
+
+        // 如果一开始抓住了球并移动一段距离 -> 进入「拖拽合成 / 投杯」模式
+        if (state.pointer.grabbed && moveDist > 12) {
+          state.pointer.isDragging = true;
+        }
+        // 如果一开始没抓球并滑过气泡 -> 进入「星光连环划爆」模式
+        else if (!state.pointer.grabbed && (moveDist > 14 || stepDist > 6)) {
+          state.pointer.isSwiping = true;
+          const hit = findBallAt(pt.x, pt.y, 10);
+          if (hit && hit.id !== state.pointer.lastSwipedId) {
+            state.pointer.lastSwipedId = hit.id;
+            popBall(hit);
+          }
+        }
+      });
+
+      function endPointer() {
+        if (!state.pointer.down) return;
+        const grabbed = state.pointer.grabbed;
+        const wasDragging = state.pointer.isDragging;
+        const wasSwiping = state.pointer.isSwiping;
+
+        if (grabbed) {
+          if (wasDragging) {
+            // 拖入底部特调杯 -> 直接榨成好运！
+            if (state.pointer.y > CUP_AREA.top - 32 && Math.abs(state.pointer.x - CUP_AREA.cx) < 110) {
+              popBall(grabbed, { viaCup: true });
+            }
+          } else if (!wasSwiping) {
+            // 轻点 -> 立即戳爆！
+            popBall(grabbed);
+          }
+        }
+
+        state.pointer.down = false;
+        state.pointer.grabbed = null;
+        state.pointer.isDragging = false;
+        state.pointer.isSwiping = false;
+      }
+
+      canvas.addEventListener("pointerup", endPointer);
+      canvas.addEventListener("pointercancel", endPointer);
+
+      // ============================================================
+      // 9. 自定义烦恼抽屉 + 小票海报 PNG 离线导出
+      // ============================================================
+      function openWorryDrawer() {
+        worryDrawer.classList.add("open");
+        setTimeout(() => worryInput.focus(), 180);
+      }
+
+      function closeWorryDrawer() {
+        worryDrawer.classList.remove("open");
+      }
+
+      function spawnCustomWorry(raw) {
+        const text = raw.trim().slice(0, 8);
+        if (!text) return;
+        sound.unlock();
+        sound.playSplash();
+        const b = createBall({ customLabel: text, x: LOGIC_W / 2 + (Math.random() - 0.5) * 40, y: 40 });
+        b.vy = 180;
+        b.displayR = b.r * 0.5;
+        state.customCount += 1;
+        worryInput.value = "";
+        closeWorryDrawer();
+        showToast(`✨ 「${text}」已投入，快捏爆它！`, 1800);
+      }
+
+      document.getElementById("addWorryBtn").addEventListener("click", openWorryDrawer);
+      worryDrawer.addEventListener("click", (e) => {
+        if (e.target === worryDrawer) closeWorryDrawer();
+      });
+      document.getElementById("spawnWorryBtn").addEventListener("click", () => spawnCustomWorry(worryInput.value));
+      worryInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") spawnCustomWorry(worryInput.value);
+      });
+      document.querySelectorAll(".quick-tag").forEach((tag) => {
+        tag.addEventListener("click", () => spawnCustomWorry(tag.textContent));
+      });
+
+      // 绘制高清小票海报 PNG 并触发下载
+      function downloadReceiptPoster() {
+        const rpt = state.lastReport;
+        if (!rpt) return;
+        const W = 720;
+        const H = 1140;
+        const pc = document.createElement("canvas");
+        pc.width = W;
+        pc.height = H;
+        const pctx = pc.getContext("2d");
+
+        // 深夜暖光海报背景
+        const bg = pctx.createLinearGradient(0, 0, W, H);
+        bg.addColorStop(0, "#14162d");
+        bg.addColorStop(0.55, "#231e3d");
+        bg.addColorStop(1, "#35243b");
+        pctx.fillStyle = bg;
+        pctx.fillRect(0, 0, W, H);
+
+        // 柔光氛围圈
+        const rg1 = pctx.createRadialGradient(130, 160, 20, 130, 160, 280);
+        rg1.addColorStop(0, "rgba(255, 182, 108, 0.25)");
+        rg1.addColorStop(1, "rgba(0,0,0,0)");
+        pctx.fillStyle = rg1;
+        pctx.fillRect(0, 0, W, H);
+
+        const rg2 = pctx.createRadialGradient(600, 940, 20, 600, 940, 300);
+        rg2.addColorStop(0, "rgba(164, 130, 255, 0.25)");
+        rg2.addColorStop(1, "rgba(0,0,0,0)");
+        pctx.fillStyle = rg2;
+        pctx.fillRect(0, 0, W, H);
+
+        // 奶油热敏小票主体
+        const rx = 86, ry = 110, rw = 548, rh = 900;
+        pctx.save();
+        pctx.shadowColor = "rgba(0,0,0,0.45)";
+        pctx.shadowBlur = 40;
+        pctx.shadowOffsetY = 20;
+        pctx.fillStyle = "#fff9ef";
+        pctx.beginPath();
+        pctx.moveTo(rx, ry);
+        pctx.lineTo(rx + rw, ry);
+        pctx.lineTo(rx + rw, ry + rh - 18);
+        const teeth = 18;
+        const tw = rw / teeth;
+        for (let i = teeth; i >= 0; i--) {
+          pctx.lineTo(rx + i * tw, i % 2 === 0 ? ry + rh - 18 : ry + rh);
+        }
+        pctx.closePath();
+        pctx.fill();
+        pctx.restore();
+
+        // 小票文字
+        const fontSans = '"PingFang SC","Microsoft YaHei",sans-serif';
+        const fontMono = '"Consolas","Courier New",monospace';
+
+        pctx.fillStyle = "#2f2633";
+        pctx.textAlign = "center";
+        pctx.font = `900 40px ${fontSans}`;
+        pctx.fillText("晚安便利店", W / 2, ry + 82);
+
+        pctx.fillStyle = "#7d6d74";
+        pctx.font = `500 20px ${fontMono}`;
+        pctx.fillText(`${rpt.orderNo} · ${rpt.dateStr}`, W / 2, ry + 122);
+
+        // 虚线
+        pctx.setLineDash([8, 8]);
+        pctx.strokeStyle = "#cabaa8";
+        pctx.lineWidth = 2.5;
+        pctx.beginPath();
+        pctx.moveTo(rx + 42, ry + 158);
+        pctx.lineTo(rx + rw - 42, ry + 158);
+        pctx.stroke();
+        pctx.setLineDash([]);
+
+        // 称号胶囊
+        pctx.fillStyle = "#2f2633";
+        const bx = W / 2 - 130, by = ry + 188, bw = 260, bh = 54;
+        pctx.beginPath();
+        pctx.roundRect ? pctx.roundRect(bx, by, bw, bh, 27) : pctx.rect(bx, by, bw, bh);
+        pctx.fill();
+        pctx.fillStyle = "#ffdd9e";
+        pctx.font = `700 26px ${fontSans}`;
+        pctx.fillText(rpt.title, W / 2, by + 36);
+
+        // 得分
+        pctx.fillStyle = "#e26d4f";
+        pctx.font = `800 76px ${fontMono}`;
+        pctx.fillText(rpt.score.toLocaleString(), W / 2, ry + 340);
+        pctx.fillStyle = "#7d6d74";
+        pctx.font = `600 22px ${fontSans}`;
+        pctx.fillText("今日累计治愈值", W / 2, ry + 382);
+
+        // 虚线
+        pctx.setLineDash([8, 8]);
+        pctx.beginPath();
+        pctx.moveTo(rx + 42, ry + 414);
+        pctx.lineTo(rx + rw - 42, ry + 414);
+        pctx.stroke();
+        pctx.setLineDash([]);
+
+        // 数据明细
+        const rows = [
+          ["销毁烦恼数", `${rpt.popped} 个`],
+          ["情绪炼金合成", `${rpt.merged} 次`],
+          ["最高连击倍率", `x${rpt.maxCombo}`],
+          ["最常捏爆情绪", rpt.topMood],
+          ["专属投递烦恼", `${rpt.customCount} 条`]
+        ];
+        rows.forEach(([k, v], i) => {
+          const y = ry + 468 + i * 48;
+          pctx.textAlign = "left";
+          pctx.fillStyle = "#6b5d66";
+          pctx.font = `600 24px ${fontSans}`;
+          pctx.fillText(k, rx + 50, y);
+          pctx.textAlign = "right";
+          pctx.fillStyle = "#2f2633";
+          pctx.font = `800 25px ${fontMono}`;
+          pctx.fillText(v, rx + rw - 50, y);
+        });
+
+        // 处方签卡片（自动按宽度折行，防止长文案溢出）
+        pctx.fillStyle = "#f6ede0";
+        pctx.beginPath();
+        pctx.roundRect ? pctx.roundRect(rx + 44, ry + 704, rw - 88, 108, 16) : pctx.rect(rx + 44, ry + 704, rw - 88, 108);
+        pctx.fill();
+        pctx.textAlign = "center";
+        pctx.fillStyle = "#3e3240";
+        pctx.font = `600 21px ${fontSans}`;
+        const maxTextW = rw - 130;
+        const wrappedLines = [];
+        let line = "";
+        for (const ch of rpt.quote) {
+          if (pctx.measureText(line + ch).width > maxTextW && line) {
+            wrappedLines.push(line);
+            line = ch;
+          } else {
+            line += ch;
+          }
+        }
+        if (line) wrappedLines.push(line);
+        const startY = ry + 758 - ((wrappedLines.length - 1) * 32) / 2;
+        wrappedLines.slice(0, 3).forEach((ln, idx) => {
+          pctx.fillText(ln, W / 2, startY + idx * 32);
+        });
+
+        // 条形码
+        let curX = rx + 64;
+        const barY = ry + 826;
+        pctx.fillStyle = "#2f2633";
+        while (curX < rx + rw - 64) {
+          const w = 3 + ((curX * 13) % 7);
+          pctx.fillRect(curX, barY, w, 34);
+          curX += w + 4 + ((curX * 7) % 6);
+        }
+
+        // 底部署名
+        pctx.fillStyle = "rgba(255, 240, 214, 0.72)";
+        pctx.font = `600 20px ${fontSans}`;
+        pctx.fillText("24H MIDNIGHT MOOD MART · 晚安便利店互动体验", W / 2, H - 56);
+
+        const link = document.createElement("a");
+        link.download = `晚安便利店小票_${rpt.score}分.png`;
+        link.href = pc.toDataURL("image/png");
+        link.click();
+        showToast("📥 小票海报已生成并开始下载", 1700);
+      }
+
+      // 复制战绩文案
+      function copySummaryText() {
+        const rpt = state.lastReport;
+        if (!rpt) return;
+        const text = `我在「晚安便利店」拿到了【${rpt.title}】称号！\n累计治愈值 ${rpt.score.toLocaleString()}，一口气捏爆 ${rpt.popped} 个烦恼，情绪炼金 ${rpt.merged} 次（最常捏爆：${rpt.topMood}）。\n今日处方签：“${rpt.quote}”`;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text)
+            .then(() => showToast("📋 已复制战绩文案，可粘贴分享！", 1800))
+            .catch(() => showToast("请长按小票截图保存分享", 1800));
+        } else {
+          showToast("请点击保存小票海报分享", 1800);
+        }
+      }
+
+      // ============================================================
+      // 10. 按钮绑定与主循环启动
+      // ============================================================
+      document.getElementById("startTimedBtn").addEventListener("click", () => startGame("timed"));
+      document.getElementById("startZenBtn").addEventListener("click", () => startGame("zen"));
+      document.getElementById("finishBtn").addEventListener("click", openReceipt);
+      document.getElementById("replayBtn").addEventListener("click", () => startGame(state.mode));
+      document.getElementById("backHomeBtn").addEventListener("click", backToHome);
+      document.getElementById("savePosterBtn").addEventListener("click", downloadReceiptPoster);
+      document.getElementById("copySummaryBtn").addEventListener("click", copySummaryText);
+
+      const soundBtn = document.getElementById("soundBtn");
+      soundBtn.addEventListener("click", () => {
+        const on = sound.toggle();
+        soundBtn.textContent = on ? "🔊" : "🔇";
+        showToast(on ? "音效已开启" : "音效已静音", 900);
+      });
+
+      const theaterBtn = document.getElementById("theaterBtn");
+      theaterBtn.addEventListener("click", () => {
+        document.body.classList.toggle("theater-mode");
+        const isTheater = document.body.classList.contains("theater-mode");
+        theaterBtn.textContent = isTheater ? "⤡" : "⤢";
+      });
+
+      // 主循环（使用 clamp dt 防止切后台后物理穿透）
+      let lastTime = performance.now();
+      function loop(now) {
+        const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+        lastTime = now;
+        update(dt);
+        render();
+        // 支持 URL 参数 ?preview=play / ?preview=receipt 便于录屏与截图展示
+      const previewMode = new URLSearchParams(window.location.search).get("preview");
+      if (previewMode === "play") {
+        startGame("timed");
+      } else if (previewMode === "receipt") {
+        startGame("timed");
+        state.score = 1280;
+        state.popped = 26;
+        state.merged = 6;
+        state.maxCombo = 5;
+        state.customCount = 2;
+        state.moodCounts = { "内耗": 8, "焦虑": 6, "加班": 5 };
+        openReceipt();
+        // 预览模式下跳过出纸过渡，直接完整展示小票
+        receiptOverlay.style.transition = "none";
+        document.getElementById("receiptPaper").style.animation = "none";
+        document.getElementById("receiptPaper").style.transform = "translateY(0)";
+      }
+      requestAnimationFrame(loop);
+      }
+
+      resizeCanvas();
+      window.addEventListener("resize", resizeCanvas);
+      initBackdrop();
+      resetArena(9);
+      // 支持 URL 参数 ?preview=play / ?preview=receipt 便于录屏与截图展示
+      const previewMode = new URLSearchParams(window.location.search).get("preview");
+      if (previewMode === "play") {
+        startGame("timed");
+      } else if (previewMode === "receipt") {
+        startGame("timed");
+        state.score = 1280;
+        state.popped = 26;
+        state.merged = 6;
+        state.maxCombo = 5;
+        state.customCount = 2;
+        state.moodCounts = { "内耗": 8, "焦虑": 6, "加班": 5 };
+        openReceipt();
+        // 预览模式下跳过出纸过渡，直接完整展示小票
+        receiptOverlay.style.transition = "none";
+        document.getElementById("receiptPaper").style.animation = "none";
+        document.getElementById("receiptPaper").style.transform = "translateY(0)";
+      }
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
